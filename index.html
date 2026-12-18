@@ -373,6 +373,33 @@
       }
       .tre-listen:active{ background:rgba(201,162,39,.28); }
 
+      /* ---------- interlinear / favoritos / ocorrências ---------- */
+      .btn-ghost.on{ border-color:var(--gold); color:var(--gold-bright); background:rgba(201,162,39,.14); }
+      .il-verse{ padding:14px 0 12px; border-bottom:1px solid var(--line-soft); }
+      .il-verse .vn{ color:var(--gold); font-size:13.5px; font-weight:700; font-family:var(--body); }
+      .il-orig{ margin-top:4px; line-height:2.05; }
+      .il-w{
+        background:none; border:none; font-family:var(--heb); font-size:1.3em; font-weight:600;
+        color:var(--gold-bright); cursor:pointer; padding:2px 4px; margin:0; min-height:0; display:inline;
+        border-bottom:1px dotted rgba(201,162,39,.45); border-radius:5px; -webkit-tap-highlight-color:transparent;
+      }
+      .il-w:active, .il-w.active{ background:rgba(201,162,39,.3); }
+      .il-pt{ color:var(--text-dim); font-size:.92em; line-height:1.6; margin-top:5px; }
+      .fav-star{
+        background:none; border:none; cursor:pointer; color:var(--text-faint);
+        font-size:21px; line-height:1; padding:4px 6px; margin-left:6px; min-height:0; vertical-align:baseline;
+        -webkit-tap-highlight-color:transparent; transition:transform .12s ease;
+      }
+      .fav-star:active{ transform:scale(1.25); }
+      .fav-star.on{ color:var(--gold-bright); }
+      .pop-occ{ display:flex; flex-wrap:wrap; gap:7px; }
+      .occ-chip{
+        background:var(--bg2); border:1px solid var(--line); color:var(--gold-bright);
+        border-radius:999px; padding:6px 12px; font-family:var(--body); font-size:15px; font-weight:600;
+        cursor:pointer; min-height:38px;
+      }
+      .occ-chip:active{ background:rgba(201,162,39,.25); }
+
       footer{ text-align:center; color:var(--text-faint); font-size:15.5px; padding:10px 20px 6px; line-height:1.6; }
       footer .fbrand{ font-family:var(--serif); letter-spacing:.18em; color:var(--gold-soft); font-weight:700; font-size:14px; }
     </style>
@@ -411,6 +438,23 @@
           <span class="audio-warn" id="day-audio-warn">áudio não disponível neste aparelho</span>
           <div class="day-cta">Toque para estudar esta palavra →</div>
         </button>
+
+        <div id="continue-wrap" style="display:none;">
+          <h2 class="sec-title">Continue Lendo</h2>
+          <button class="pass-card" type="button" id="continue-card">
+            <span>
+              <span class="ref" id="continue-ref"></span>
+              <span class="theme" style="display:block;">Retome a leitura de onde você parou</span>
+            </span>
+            <span class="chev">›</span>
+          </button>
+        </div>
+
+        <div id="fav-wrap" style="display:none;">
+          <h2 class="sec-title">Meus Favoritos</h2>
+          <p class="sec-desc">Os versículos que você marcou com a estrela ★ durante a leitura. Toque em um para voltar a ele.</p>
+          <div id="fav-list"></div>
+        </div>
 
         <h2 class="sec-title">Estude no Original</h2>
         <p class="sec-desc">Estudos completos, palavra por palavra, das passagens mais amadas — com o original em hebraico ou grego, o significado e a riqueza de cada termo.</p>
@@ -471,8 +515,9 @@
           <button class="btn-ghost" type="button" id="font-minus">A−</button>
           <button class="btn-ghost" type="button" id="font-plus">A+</button>
           <button class="btn-ghost" type="button" id="goto-chapters">Capítulos</button>
+          <button class="btn-ghost" type="button" id="btn-interlinear" aria-pressed="false">Interlinear</button>
         </div>
-        <div class="read-hint"><span class="dot">◆</span><span>Toque em <strong style="color:var(--gold-bright)">qualquer palavra</strong> do texto para ver a palavra original — hebraico ou grego — com o número de Strong e o significado.</span></div>
+        <div class="read-hint"><span class="dot">◆</span><span>Toque em <strong style="color:var(--gold-bright)">qualquer palavra</strong> do texto para ver a palavra original — hebraico ou grego — com o número de Strong e o significado. Use o botão <strong style="color:var(--gold-bright)">Interlinear</strong> para ver o original palavra por palavra, e a <strong style="color:var(--gold-bright)">estrela ★</strong> para guardar o versículo nos seus favoritos.</span></div>
         <p class="read-status" id="read-status" role="status"></p>
         <div class="verse-text" id="read-body"></div>
         <div class="chap-nav">
@@ -547,6 +592,8 @@
         <div class="pop-row" id="pop-lemma-row" style="display:none;"><div class="k">No dicionário</div><div class="v" id="pop-lemma"></div></div>
         <div class="pop-row"><div class="k">Significado</div><div class="v" id="pop-meaning"></div></div>
         <div class="pop-row" id="pop-note-row"><div class="k">A riqueza</div><div class="v" id="pop-note"></div></div>
+        <div class="pop-row" id="pop-def-row" style="display:none;"><div class="k">Definição</div><div class="v" id="pop-def"></div></div>
+        <div class="pop-row" id="pop-occ-row" style="display:none;"><div class="k">Onde mais aparece</div><div class="v"><div class="pop-occ" id="pop-occ"></div><div class="pop-prep" id="pop-occ-note" style="margin-top:6px;"></div></div></div>
       </div>
       <button class="btn-listen" type="button" id="pop-listen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg> Ouvir pronúncia</button>
       <div class="audio-warn" id="pop-audio-warn">áudio não disponível neste aparelho</div>
@@ -661,6 +708,83 @@
         words:[
           {pt:'posso', orig:'ἰσχύω', tr:'Ischýo', pron:'is-QUÍ-o', lang:'Grego', strong:'G2480', sig:'ter força, ser capaz, prevalecer, dar conta.', nota:'Paulo escreveu isto preso, tendo aprendido a viver com muito e com pouco. O “tudo posso” não é frase de autoajuda: é o testemunho de quem foi sustentado em todas as estações.'},
           {pt:'fortalece', orig:'ἐνδυναμοῦντι', tr:'Endynamoúnti', lem:'ἐνδυναμόω', lemTr:'Endynamóo', pron:'en-di-na-MÛN-ti', lang:'Grego', strong:'G1743', sig:'fortalecer por dentro, encher de poder interior.', nota:'É da mesma raiz de “dinâmico” e “dinamite”: uma força colocada dentro da pessoa. Cristo não fortalece de fora, como um empurrão; Ele fortalece por dentro, como um poder que habita.'}
+        ]},
+      { id:'sl91', ref:'Salmo 91:1-2', book:18, chap:91, verse:1, vend:2, lang:'Hebraico', theme:'Guardado no esconderijo do Altíssimo',
+        parts:['O que habita no ', {w:0}, ' do ', {w:1}, ' e descansa à ', {w:2}, ' do ', {w:3}, ' ', {vn:2}, 'diz ao Senhor: Meu ', {w:4}, ' e meu ', {w:5}, ', Deus meu, em quem ', {w:6}, '.'],
+        words:[
+          {pt:'esconderijo', v:1, orig:'סֵתֶר', tr:'Seter', pron:'SÊ-ter', lang:'Hebraico', strong:'H5643', sig:'esconderijo, lugar secreto, cobertura protetora.', nota:'Não é um lugar de fuga, mas de habitação: o salmo começa com quem “habita” — mora — no lugar secreto de Deus, não com quem só o visita na emergência.'},
+          {pt:'Altíssimo', v:1, orig:'עֶלְיוֹן', tr:'Elyon', pron:'el-ION', lang:'Hebraico', strong:'H5945', sig:'Altíssimo — Deus acima de tudo e de todos.', nota:'“Elyon” vem da raiz de “subir”: Deus está no ponto mais alto que existe. Nenhuma ameaça chega mais alto do que Ele.'},
+          {pt:'sombra', v:1, orig:'צֵל', tr:'Tsel', pron:'tsêl', lang:'Hebraico', strong:'H6738', sig:'sombra — abrigo e proteção contra o calor e o perigo.', nota:'No deserto, a sombra é questão de sobrevivência. Descansar “à sombra” do Onipotente é estar tão perto dele que a sua presença cobre você.'},
+          {pt:'Onipotente', v:1, orig:'שַׁדַּי', tr:'Shaddai', pron:'cha-DAI', lang:'Hebraico', strong:'H7706', sig:'Todo-Poderoso — o Deus que tem todo o poder e toda a suficiência.', nota:'É o nome com que Deus se apresentou aos patriarcas, como Abraão. Quem descansa no Shaddai descansa em quem não conhece limite.'},
+          {pt:'refúgio', v:2, orig:'מַחְסִי', tr:'Machsi', lem:'מַחְסֶה', lemTr:'Machasseh', pron:'mar-SI — o “ch” soa como “rr” na garganta', lang:'Hebraico', strong:'H4268', sig:'meu refúgio — o lugar seguro para onde se corre no perigo.', nota:'O salmista não fala de um refúgio qualquer: diz “meu refúgio”. A fé deixa de ser teoria e vira endereço pessoal.'},
+          {pt:'baluarte', v:2, orig:'מְצוּדָתִי', tr:'Metsudati', lem:'מְצוּדָה', lemTr:'Metsudah', pron:'me-tsu-da-TI', lang:'Hebraico', strong:'H4686', sig:'minha fortaleza, meu baluarte — fortaleza no alto da rocha.', nota:'“Metsudah” era a fortaleza construída no alto, difícil de alcançar pelo inimigo. Davi conhecia esses esconderijos nas montanhas — e transferiu a palavra para Deus.'},
+          {pt:'confio', v:2, orig:'אֶבְטַח', tr:'Evtach', lem:'בָּטַח', lemTr:'Batach', pron:'ev-TAR — o “ch” final soa como “rr” na garganta', lang:'Hebraico', strong:'H982', sig:'confiar, descansar seguro, sem medo.', nota:'É a mesma palavra de Provérbios 3:5 — “Confia no Senhor de todo o teu coração”. A confiança do Salmo 91 não é sentimento: é decisão de descansar.'}
+        ]},
+      { id:'is53', ref:'Isaías 53:5', book:22, chap:53, verse:5, lang:'Hebraico', theme:'Pelas suas pisaduras fomos sarados',
+        parts:['Mas ele foi ', {w:0}, ' por causa das nossas ', {w:1}, ' e ', {w:2}, ' por causa das nossas ', {w:3}, '; o ', {w:4}, ' que nos traz a ', {w:5}, ' estava sobre ele, e pelas suas ', {w:6}, ' fomos ', {w:7}, '.'],
+        words:[
+          {pt:'ferido', orig:'מְחֹלָל', tr:'Mecholal', lem:'חָלַל', lemTr:'Chalal', pron:'me-rro-LAL — o “ch” soa como “rr” na garganta', lang:'Hebraico', strong:'H2490', sig:'traspassado, perfurado, ferido mortalmente.', nota:'O verbo descreve uma ferida que atravessa — usado também para os mortos em batalha. Isaías viu, séculos antes, o Servo atravessado pelos nossos pecados.'},
+          {pt:'transgressões', orig:'מִפְּשָׁעֵנוּ', tr:'Mippeshaenu', lem:'פֶּשַׁע', lemTr:'Pesha', pron:'mi-pe-cha-Ê-nu', lang:'Hebraico', strong:'H6588', sig:'transgressões, rebelião — a quebra deliberada da aliança com Deus.', nota:'“Pesha” não é um tropeço sem querer: é rebelião, revolta contra o Rei. Foi por rebeldes que o Servo foi ferido — a troca mais injusta e mais amorosa da história.'},
+          {pt:'moído', orig:'מְדֻכָּה', tr:'Medukah', lem:'דָּכָה', lemTr:'Dakah', pron:'me-du-KÁ', lang:'Hebraico', strong:'H1792', sig:'esmagado, moído, reduzido a pó.', nota:'É a imagem de algo moído até virar pó. O castigo que nos esmagaria caiu inteiro sobre Ele.'},
+          {pt:'iniquidades', orig:'מֵעֲוֹנֹתֵינוּ', tr:'Meavonoteinu', lem:'עָוֹן', lemTr:'Avon', pron:'me-a-vo-no-TÊI-nu', lang:'Hebraico', strong:'H5771', sig:'iniquidades — a culpa e a torção do pecado.', nota:'“Avon” carrega ideias juntas: o ato torto, a culpa que ele gera e o castigo que ele merece. Tudo isso foi colocado sobre o Servo.'},
+          {pt:'castigo', orig:'מוּסַר', tr:'Musar', pron:'mu-SAR', lang:'Hebraico', strong:'H4148', sig:'castigo, disciplina, correção.', nota:'“Musar” é também a disciplina de um pai que corrige o filho. O versículo revela o mistério: a disciplina que nos traria paz foi aplicada ao Filho inocente.'},
+          {pt:'paz', orig:'שְׁלוֹמֵנוּ', tr:'Shelomenu', lem:'שָׁלוֹם', lemTr:'Shalom', pron:'che-lo-MÊ-nu', lang:'Hebraico', strong:'H7965', sig:'a nossa paz — inteireza, bem-estar, reconciliação com Deus.', nota:'Não é “uma paz qualquer”: é “o shalom que nos pertence” — a nossa paz, comprada pelo castigo dele.'},
+          {pt:'pisaduras', orig:'וּבַחֲבֻרָתוֹ', tr:'Uvachavurato', lem:'חַבּוּרָה', lemTr:'Chabburah', pron:'u-va-rra-vu-ra-TÔ — o “ch” soa como “rr” na garganta', lang:'Hebraico', strong:'H2250', sig:'pisadura, ferida, marca deixada pela pancada.', nota:'“Chabburah” é a marca que fica no corpo depois do golpe. Isaías diz que essas marcas, no corpo dele, viraram cura no nosso.'},
+          {pt:'sarados', orig:'נִרְפָּא', tr:'Nirpá', lem:'רָפָא', lemTr:'Raphá', pron:'nir-PÁ', lang:'Hebraico', strong:'H7495', sig:'ser curado, sarado, restaurado por completo.', nota:'É daqui que vem um dos nomes de Deus: “o Senhor que sara” (Êxodo 15:26). A cura prometida aqui alcança corpo e alma — e a ferida maior: a separação de Deus.'}
+        ]},
+      { id:'mt6', ref:'Mateus 6:9-13', book:39, chap:6, verse:9, vend:13, lang:'Grego', theme:'O Pai Nosso, palavra por palavra',
+        parts:[{w:0}, ' nosso, que estás nos céus, ', {w:1}, ' seja o teu ', {w:2}, '; ', {vn:10}, 'venha o teu ', {w:3}, '; faça-se a tua ', {w:4}, ', assim na terra como no céu; ', {vn:11}, 'o ', {w:5}, ' nosso de cada dia dá-nos hoje; ', {vn:12}, 'e ', {w:6}, '-nos as nossas ', {w:7}, ', assim como nós temos perdoado aos nossos devedores; ', {vn:13}, 'e não nos deixes cair em ', {w:8}, '; mas ', {w:9}, '-nos do ', {w:10}, '.'],
+        words:[
+          {pt:'Pai', v:9, orig:'πάτερ', tr:'Pater', lem:'πατήρ', lemTr:'Patér', pron:'PÁ-ter', lang:'Grego', strong:'G3962', sig:'Pai — Deus como Pai próximo e amoroso.', nota:'A oração modelo de Jesus não começa com pedidos, mas com relacionamento: antes de qualquer necessidade, somos filhos falando com o Pai.'},
+          {pt:'santificado', v:9, orig:'ἁγιασθήτω', tr:'Hagiasthéto', lem:'ἁγιάζω', lemTr:'Hagiázo', pron:'ha-gui-as-TÊ-to', lang:'Grego', strong:'G37', sig:'ser santificado, tratado como santo, separado e honrado.', nota:'O primeiro pedido do Pai Nosso não é por nós: é pelo nome de Deus. Orar “santificado seja o teu nome” é pedir que Deus seja honrado — primeiro na nossa própria vida.'},
+          {pt:'nome', v:9, orig:'ὄνομα', tr:'Ónoma', pron:'Ô-no-ma', lang:'Grego', strong:'G3686', sig:'nome — na Bíblia, o nome revela quem a pessoa é.', nota:'Santificar o nome de Deus é tratar como sagrado tudo o que Ele é. O nome não é um rótulo: é o caráter de Deus revelado.'},
+          {pt:'reino', v:10, orig:'βασιλεία', tr:'Basileía', pron:'ba-si-LÊI-a', lang:'Grego', strong:'G932', sig:'reino — o governo, o reinado e o território do Rei.', nota:'“Venha o teu reino” é pedir que o governo de Deus chegue onde ainda não chegou: lugares, corações e a nossa própria vontade.'},
+          {pt:'vontade', v:10, orig:'θέλημα', tr:'Thélema', pron:'TÉ-le-ma', lang:'Grego', strong:'G2307', sig:'vontade, desejo, aquilo que Deus quer e aprova.', nota:'É a mesma palavra de Romanos 12:2 — a vontade “boa, agradável e perfeita”. No Pai Nosso, pedimos que ela aconteça na terra como já acontece no céu.'},
+          {pt:'pão', v:11, orig:'ἄρτον', tr:'Árton', lem:'ἄρτος', lemTr:'Ártos', pron:'ÁR-ton', lang:'Grego', strong:'G740', sig:'pão — o alimento de cada dia, a provisão necessária.', nota:'Jesus nos ensina a pedir o pão “de cada dia”: nem a ansiedade do estoque, nem a independência de quem não pede. Dependência diária, confiança diária.'},
+          {pt:'perdoa', v:12, orig:'ἄφες', tr:'Áphes', lem:'ἀφίημι', lemTr:'Aphíemi', pron:'Á-fes', lang:'Grego', strong:'G863', sig:'perdoar, soltar, deixar ir — cancelar a dívida por completo.', nota:'“Aphíemi” é soltar algo que estava preso. Perdoar, no grego de Jesus, é abrir a mão e deixar a dívida ir embora — como Deus fez com a nossa.'},
+          {pt:'dívidas', v:12, orig:'ὀφειλήματα', tr:'Opheilémata', lem:'ὀφείλημα', lemTr:'Opheílema', pron:'o-fei-LÊ-ma-ta', lang:'Grego', strong:'G3783', sig:'dívidas — aquilo que devemos e não conseguimos pagar.', nota:'Jesus chama o pecado de dívida: algo real, registrado, impagável por nós mesmos. E nos ensina a pedir o cancelamento — ligando o perdão que recebemos ao perdão que liberamos.'},
+          {pt:'tentação', v:13, orig:'πειρασμόν', tr:'Peirasmón', lem:'πειρασμός', lemTr:'Peirasmós', pron:'pei-ras-MÓN', lang:'Grego', strong:'G3986', sig:'tentação, provação — o teste que tenta nos derrubar.', nota:'“Peirasmos” pode ser provação ou tentação. O pedido não é por uma vida sem lutas, mas para não sermos entregues ao teste que nos vence.'},
+          {pt:'livra', v:13, orig:'ῥῦσαι', tr:'Rhýsai', lem:'ῥύομαι', lemTr:'Rhýomai', pron:'RÍ-sai — o “rh” soa como um “r” aspirado', lang:'Grego', strong:'G4506', sig:'livrar, resgatar — arrancar alguém do perigo.', nota:'É um verbo de resgate urgente: puxar alguém para fora do perigo. A oração termina reconhecendo que há livramentos que só Deus pode fazer.'},
+          {pt:'mal', v:13, orig:'πονηροῦ', tr:'Ponerú', lem:'πονηρός', lemTr:'Ponerós', pron:'po-ne-RÚ', lang:'Grego', strong:'G4190', sig:'o mal, o Maligno — o mal em pessoa e em ação.', nota:'No grego, “do mal” também pode ser lido “do Maligno”: Jesus nos ensina a pedir livramento tanto do mal ao redor quanto do inimigo que o promove.'}
+        ]},
+      { id:'co13', ref:'1 Coríntios 13:4-7', book:45, chap:13, verse:4, vend:7, lang:'Grego', theme:'O retrato do amor verdadeiro',
+        parts:['O ', {w:0}, ' é ', {w:1}, ', é ', {w:2}, '; o amor não arde em ', {w:3}, ', não se ufana, não se ensoberbece, ', {vn:5}, 'não se conduz inconvenientemente, não procura os seus interesses, não se exaspera, não se ressente do mal; ', {vn:6}, 'não se alegra com a injustiça, mas regozija-se com a ', {w:4}, '; ', {vn:7}, 'tudo sofre, tudo ', {w:5}, ', tudo ', {w:6}, ', tudo ', {w:7}, '.'],
+        words:[
+          {pt:'amor', v:4, orig:'ἀγάπη', tr:'Agápe', pron:'a-GÁ-pe', lang:'Grego', strong:'G26', sig:'o amor que se entrega — amor que decide amar e se sacrifica pelo outro.', nota:'Paulo não descreve um sentimento, mas um retrato: cada frase deste texto é um traço do rosto de Cristo — e o espelho onde medimos o nosso amor.'},
+          {pt:'paciente', v:4, orig:'μακροθυμεῖ', tr:'Makrothyméi', lem:'μακροθυμέω', lemTr:'Makrothyméo', pron:'ma-kro-ti-MÊI', lang:'Grego', strong:'G3114', sig:'ser longânimo — demorar muito a se irar, suportar pessoas difíceis.', nota:'“Makrothymia” junta “longo” e “ira”: é ter um pavio comprido. Não é paciência com coisas, mas com pessoas — a primeira marca do amor.'},
+          {pt:'benigno', v:4, orig:'χρηστεύεται', tr:'Chresteúetai', lem:'χρηστεύομαι', lemTr:'Chresteúomai', pron:'kres-TÊU-e-tai', lang:'Grego', strong:'G5541', sig:'ser benigno, bondoso em ação, útil e gentil com os outros.', nota:'Esta palavra só aparece aqui em todo o Novo Testamento. O amor não é só paciente por dentro: ele é bondoso por fora, em atitudes.'},
+          {pt:'ciúmes', v:4, orig:'ζηλοῖ', tr:'Zelói', lem:'ζηλόω', lemTr:'Zelóo', pron:'ze-LÓI', lang:'Grego', strong:'G2206', sig:'arder em ciúmes, ferver de inveja e rivalidade.', nota:'“Zeloo” é ferver por dentro. O amor de Paulo não ferve de inveja quando o outro prospera: ele se alegra.'},
+          {pt:'verdade', v:6, orig:'ἀλήθεια', tr:'Alétheia', pron:'a-LÊ-tei-a', lang:'Grego', strong:'G225', sig:'verdade, realidade — aquilo que não está escondido.', nota:'O amor não faz festa com a injustiça, mas faz festa com a verdade. Quem ama não torce pelo erro de ninguém.'},
+          {pt:'crê', v:7, orig:'πιστεύει', tr:'Pisteúei', lem:'πιστεύω', lemTr:'Pisteúo', pron:'pis-TÊU-ei', lang:'Grego', strong:'G4100', sig:'crer, confiar — acreditar sempre o melhor.', nota:'“Tudo crê” não é ingenuidade: é a decisão de acreditar no melhor sobre o outro enquanto houver espaço para acreditar.'},
+          {pt:'espera', v:7, orig:'ἐλπίζει', tr:'Elpízei', lem:'ἐλπίζω', lemTr:'Elpízo', pron:'el-PÍ-zei', lang:'Grego', strong:'G1679', sig:'esperar com esperança — aguardar o bem que ainda não se vê.', nota:'O amor não desiste de ninguém: ele continua esperando a restauração do outro, mesmo quando tudo parece perdido.'},
+          {pt:'suporta', v:7, orig:'ὑπομένει', tr:'Hypoménei', lem:'ὑπομένω', lemTr:'Hypoméno', pron:'hi-po-MÉ-nei', lang:'Grego', strong:'G5278', sig:'suportar, perseverar — permanecer de pé debaixo do peso.', nota:'“Hypomeno” é ficar debaixo e não sair: o amor permanece quando seria mais fácil ir embora. É a última palavra do retrato — e talvez a mais custosa.'}
+        ]},
+      { id:'hb11', ref:'Hebreus 11:1', book:57, chap:11, verse:1, lang:'Grego', theme:'O que é a fé, no original',
+        parts:['Ora, a ', {w:0}, ' é a ', {w:1}, ' de coisas que se ', {w:2}, ', a ', {w:3}, ' de fatos que se não veem.'],
+        words:[
+          {pt:'fé', orig:'πίστις', tr:'Pístis', pron:'PÍS-tis', lang:'Grego', strong:'G4102', sig:'fé — confiança firme, persuasão, fidelidade.', nota:'Hebreus 11 é o capítulo dos heróis da fé — e começa definindo a fé não como um salto no escuro, mas como algo com fundamento e evidência.'},
+          {pt:'certeza', orig:'ὑπόστασις', tr:'Hypóstasis', pron:'hi-PÓS-ta-sis', lang:'Grego', strong:'G5287', sig:'substância, fundamento, certeza — aquilo que está por baixo, sustentando.', nota:'“Hypostasis” junta “debaixo” e “estar de pé”: é o alicerce que sustenta um edifício. A fé não flutua: ela se apoia naquilo que Deus é e prometeu.'},
+          {pt:'esperam', orig:'ἐλπιζομένων', tr:'Elpizoménon', lem:'ἐλπίζω', lemTr:'Elpízo', pron:'el-pi-zo-MÉ-non', lang:'Grego', strong:'G1679', sig:'coisas esperadas — aguardadas com esperança viva.', nota:'Na Bíblia, esperança não é um “tomara”: é a expectativa confiante de quem conhece o caráter de Deus.'},
+          {pt:'convicção', orig:'ἔλεγχος', tr:'Élenchos', pron:'É-len-kos', lang:'Grego', strong:'G1650', sig:'convicção, evidência, prova — a prova que convence por dentro.', nota:'“Elenchos” é termo de tribunal: a evidência apresentada que convence. A fé é a evidência interior das realidades que os olhos ainda não veem.'}
+        ]},
+      { id:'gn126', ref:'Gênesis 1:26-27', book:0, chap:1, verse:26, vend:27, lang:'Hebraico', theme:'Criados à imagem de Deus',
+        parts:['Também disse Deus: ', {w:0}, ' o ', {w:1}, ' à nossa ', {w:2}, ', conforme a nossa ', {w:3}, '; tenha ele domínio sobre os peixes do mar, sobre as aves dos céus, sobre os animais domésticos, sobre toda a terra e sobre todos os répteis que rastejam pela terra. ', {vn:27}, {w:4}, ' Deus, pois, o homem à sua imagem, à imagem de Deus o criou; homem e mulher os criou.'],
+        words:[
+          {pt:'Façamos', v:26, orig:'נַעֲשֶׂה', tr:'Naassé', lem:'עָשָׂה', lemTr:'Assá', pron:'na-a-SÊ', lang:'Hebraico', strong:'H6213', sig:'façamos — fazer, produzir, trabalhar em algo.', nota:'Deus fala no plural — “façamos” — numa conversa dentro da própria divindade. Antes de existir qualquer ser humano, já existia comunhão em Deus.'},
+          {pt:'homem', v:26, orig:'אָדָם', tr:'Adam', pron:'a-DAM', lang:'Hebraico', strong:'H120', sig:'homem, ser humano, humanidade — e também o nome Adão.', nota:'“Adam” está ligado a “adamah”, a terra: o ser humano é pó da terra com o fôlego de Deus — humilde na origem, glorioso no chamado.'},
+          {pt:'imagem', v:26, orig:'בְּצַלְמֵנוּ', tr:'Betsalménu', lem:'צֶלֶם', lemTr:'Tsélem', pron:'be-tsal-MÊ-nu', lang:'Hebraico', strong:'H6754', sig:'imagem — a representação visível de algo invisível.', nota:'No mundo antigo, só os reis eram chamados de “imagem de deus”. Gênesis entrega a coroa a todos: cada ser humano carrega a imagem do Rei.'},
+          {pt:'semelhança', v:26, orig:'כִּדְמוּתֵנוּ', tr:'Kidemuténu', lem:'דְּמוּת', lemTr:'Demút', pron:'ki-de-mu-TÊ-nu', lang:'Hebraico', strong:'H1823', sig:'semelhança, parecença, modelo.', nota:'Imagem e semelhança: fomos feitos para refletir Deus como um espelho reflete a luz — na criatividade, no amor e no cuidado com a criação.'},
+          {pt:'Criou', v:27, orig:'בָּרָא', tr:'Bará', pron:'ba-RÁ', lang:'Hebraico', strong:'H1254', sig:'criar, trazer à existência — verbo que, na Bíblia, só tem Deus como sujeito.', nota:'O versículo 27 repete “criou” três vezes, como um sino: a dignidade humana não é conquista nossa, é obra dele.'}
+        ]},
+      { id:'rm12', ref:'Romanos 12:2', book:44, chap:12, verse:2, lang:'Grego', theme:'Mente renovada, vida transformada',
+        parts:['E não vos ', {w:0}, ' com este ', {w:1}, ', mas ', {w:2}, ' pela ', {w:3}, ' da vossa ', {w:4}, ', para que experimenteis qual seja a boa, agradável e perfeita ', {w:5}, ' de Deus.'],
+        words:[
+          {pt:'conformeis', orig:'συσχηματίζεσθε', tr:'Syschematízesthe', lem:'συσχηματίζω', lemTr:'Syschematízo', pron:'sis-ke-ma-TÍ-zes-te', lang:'Grego', strong:'G4964', sig:'conformar-se — tomar a forma de um molde exterior.', nota:'“Schema” é a forma externa e passageira — como a moda de uma época. Paulo diz: não deixem o mundo apertar vocês dentro do molde dele.'},
+          {pt:'século', orig:'αἰῶνι', tr:'Aióni', lem:'αἰών', lemTr:'Aión', pron:'ai-Ô-ni', lang:'Grego', strong:'G165', sig:'este século, esta era — o sistema de valores deste mundo presente.', nota:'Não é o planeta que devemos rejeitar, mas o espírito da época quando ele se opõe a Deus: seus valores, pressões e mentiras.'},
+          {pt:'transformai-vos', orig:'μεταμορφοῦσθε', tr:'Metamorphústhe', lem:'μεταμορφόω', lemTr:'Metamorphóo', pron:'me-ta-mor-FÚS-te', lang:'Grego', strong:'G3339', sig:'ser transformado por dentro — a metamorfose da lagarta em borboleta.', nota:'É a mesma palavra da transfiguração de Jesus. A transformação cristã não é um disfarce novo: é uma natureza nova vindo à tona, de dentro para fora.'},
+          {pt:'renovação', orig:'ἀνακαινώσει', tr:'Anakainósei', lem:'ἀνακαίνωσις', lemTr:'Anakaínosis', pron:'a-na-kai-NÔ-sei', lang:'Grego', strong:'G342', sig:'renovação — tornar novo outra vez, em qualidade, não só em data.', nota:'A renovação da mente não é um evento único, mas um processo contínuo: Deus renovando, dia após dia, o nosso modo de pensar.'},
+          {pt:'mente', orig:'νοός', tr:'Noós', lem:'νοῦς', lemTr:'Nús', pron:'no-ÓS', lang:'Grego', strong:'G3563', sig:'mente, entendimento — a sede dos pensamentos e das decisões.', nota:'Deus não transforma a vida pulando a mente: Ele muda o pensar para mudar o viver. Quem pensa renovado, vive transformado.'},
+          {pt:'vontade', orig:'θέλημα', tr:'Thélema', pron:'TÉ-le-ma', lang:'Grego', strong:'G2307', sig:'vontade — aquilo que Deus quer, aprova e deseja.', nota:'Paulo a descreve com três adjetivos: boa, agradável e perfeita. A vontade de Deus não é um fardo a temer, mas um caminho a experimentar.'}
         ]}
     ];
 
@@ -697,7 +821,37 @@
       {orig:'πατήρ', tr:'Patér', pron:'pa-TÊR', lang:'Grego', strong:'G3962', sig:'Pai — Deus como Pai próximo e amoroso.', nota:'Jesus nos ensinou a orar “Pai nosso”: o Deus infinito se deixa chamar de Pai.'},
       {orig:'κόσμος', tr:'Kosmos', pron:'KÓS-mos', lang:'Grego', strong:'G2889', sig:'mundo, humanidade, o universo ordenado.', nota:'De “kosmos” vem “cosmético”: ordem e beleza. É esse mundo inteiro que Deus amou em João 3:16.'},
       {orig:'μονογενής', tr:'Monogenés', pron:'mo-no-gue-NÊS', lang:'Grego', strong:'G3439', sig:'único, exclusivo, de um só tipo — sem outro igual.', nota:'Usado para Jesus, o Filho único de Deus, e para o filho único de uma viúva: o insubstituível.'},
-      {orig:'αἰώνιος', tr:'Aiónios', pron:'ai-Ô-ni-os', lang:'Grego', strong:'G166', sig:'eterno — que pertence à eternidade de Deus.', nota:'Não fala só de duração sem fim, mas da qualidade da vida de Deus, que já começa agora.'}
+      {orig:'αἰώνιος', tr:'Aiónios', pron:'ai-Ô-ni-os', lang:'Grego', strong:'G166', sig:'eterno — que pertence à eternidade de Deus.', nota:'Não fala só de duração sem fim, mas da qualidade da vida de Deus, que já começa agora.'},
+      /* ampliação dos Tesouros — palavras conferidas no léxico de Strong */
+      {orig:'אוֹר', tr:'Or', pron:'or', lang:'Hebraico', strong:'H216', sig:'luz — a primeira coisa que Deus chamou à existência.', nota:'“Haja luz” é a primeira frase criadora de Deus. Antes de criar o sol, Deus criou a luz: Ele mesmo é a fonte de toda claridade.'},
+      {orig:'בְּרִית', tr:'Berit', pron:'be-RIT', lang:'Hebraico', strong:'H1285', sig:'aliança, pacto — o compromisso solene de Deus com o seu povo.', nota:'A história da Bíblia é a história de uma aliança: Deus se comprometendo, por palavra e por sangue, com um povo que Ele escolheu amar.'},
+      {orig:'צֶדֶק', tr:'Tsedeq', pron:'TSÉ-dek', lang:'Hebraico', strong:'H6664', sig:'justiça, retidão — o que é reto e certo diante de Deus.', nota:'“Tsedeq” é a régua reta de Deus para o mundo. Dele vem “tsadik”, o justo: quem vive alinhado com essa medida.'},
+      {orig:'שָׁמַע', tr:'Shemá', pron:'che-MÁ', lang:'Hebraico', strong:'H8085', sig:'ouvir — e, em hebraico, ouvir de verdade é obedecer.', nota:'A oração mais conhecida de Israel começa com esta palavra: “Shemá, Israel” — “Ouve, ó Israel”. Em hebraico não existe “ouvi, mas não obedeci”: ouvir e obedecer são o mesmo verbo.'},
+      {orig:'קֹדֶשׁ', tr:'Qodesh', pron:'KÔ-desh', lang:'Hebraico', strong:'H6944', sig:'santo, santidade — separado e consagrado para Deus.', nota:'Santo, em hebraico, é antes de tudo “separado”: tirado do uso comum e reservado para Deus. A santidade começa como presente — Deus nos separa — e vira caminho.'},
+      {orig:'כָּבוֹד', tr:'Kavod', pron:'ka-VOD', lang:'Hebraico', strong:'H3519', sig:'glória — literalmente “peso”: a presença majestosa de Deus.', nota:'“Kavod” vem de “pesado”: a glória de Deus é a sua presença com peso, que se sente e se respeita. Quando Moisés pede “mostra-me a tua glória”, pede para ver quem Deus é.'},
+      {orig:'עוֹלָם', tr:'Olam', pron:'o-LAM', lang:'Hebraico', strong:'H5769', sig:'eternidade, tempo sem fim, para sempre.', nota:'“Olam” aponta para o horizonte mais distante que a mente alcança — e além dele. O “desde a eternidade até a eternidade” dos salmos é Deus abraçando todo o tempo.'},
+      {orig:'פָּנִים', tr:'Panim', pron:'pa-NIM', lang:'Hebraico', strong:'H6440', sig:'face, presença — estar diante de alguém, face a face.', nota:'Em hebraico, “panim” está sempre no plural: a face tem muitas expressões. “Buscar a face de Deus” é buscar a presença dele, não um favor dele.'},
+      {orig:'יִרְאָה', tr:'Yirah', pron:'ir-Á', lang:'Hebraico', strong:'H3374', sig:'temor, reverência profunda diante de Deus.', nota:'Não é medo de fugir, mas reverência de se aproximar com respeito. “O temor do Senhor é o princípio da sabedoria”: tudo começa aqui.'},
+      {orig:'אָמַר', tr:'Amar', pron:'a-MAR', lang:'Hebraico', strong:'H559', sig:'dizer, falar — a palavra que realiza o que declara.', nota:'“E disse Deus: Haja luz. E houve luz.” Quando Deus “amar”, a realidade obedece. A palavra dele não descreve as coisas: ela as cria.'},
+      {orig:'הָיָה', tr:'Hayah', pron:'ha-IÁ', lang:'Hebraico', strong:'H1961', sig:'ser, existir, acontecer — o verbo da existência.', nota:'É desta raiz que vem o nome revelado a Moisés: “EU SOU O QUE SOU”. Deus é Aquele que é — por si mesmo, desde sempre, para sempre.'},
+      {orig:'מֶלֶךְ', tr:'Melekh', pron:'MÉ-lek', lang:'Hebraico', strong:'H4428', sig:'rei — o governante supremo do povo.', nota:'Israel pediu um rei “como as outras nações”, mas a Bíblia insiste: o verdadeiro Melekh sempre foi Deus — e o seu Rei prometido viria de Belém.'},
+      {orig:'עֶבֶד', tr:'Eved', pron:'É-ved', lang:'Hebraico', strong:'H5650', sig:'servo — aquele que serve; título de honra dos grandes homens de Deus.', nota:'Moisés, Davi e os profetas são chamados de “eved do Senhor”. E o Servo sofredor de Isaías 53 leva este título ao ponto mais alto: servir até dar a vida.'},
+      {orig:'חַיִּים', tr:'Chayim', pron:'rra-IM — o “ch” soa como “rr” na garganta', lang:'Hebraico', strong:'H2416', sig:'vida — em hebraico, escrita sempre no plural: “vidas”.', nota:'Para o hebreu, a vida nunca é singular: ela transborda, se multiplica, se reparte. “Escolhe a vida” (chayim), diz Deuteronômio — a vida cheia de Deus.'},
+      {orig:'βασιλεία', tr:'Basileia', pron:'ba-si-LÊI-a', lang:'Grego', strong:'G932', sig:'reino — o governo e o reinado de Deus.', nota:'A primeira pregação de Jesus foi um anúncio: “Arrependei-vos, porque está próximo o reino dos céus”. Reino, aqui, é Deus governando — e onde Ele governa, tudo se endireita.'},
+      {orig:'εὐαγγέλιον', tr:'Euangelion', pron:'eu-an-GUÉ-li-on', lang:'Grego', strong:'G2098', sig:'evangelho — a boa notícia, a boa nova anunciada.', nota:'No mundo romano, “euangelion” era o anúncio oficial de uma vitória ou do nascimento de um imperador. Os cristãos tomaram a palavra: a maior notícia do mundo é Jesus.'},
+      {orig:'παράκλητος', tr:'Parakletos', pron:'pa-RÁ-kle-tos', lang:'Grego', strong:'G3875', sig:'Consolador — o chamado para estar ao lado: advogado, ajudador, intercessor.', nota:'“Para” (ao lado) + “kletos” (chamado): o Espírito Santo é Aquele que é chamado para ficar ao nosso lado — e nunca mais sai. Jesus o chama de “outro Consolador”: outro como Ele.'},
+      {orig:'Χριστός', tr:'Christos', pron:'kris-TÓS', lang:'Grego', strong:'G5547', sig:'Cristo — o Ungido, o Messias prometido.', nota:'“Christos” é a tradução grega de “Messias” (ungido). Não é sobrenome de Jesus: é o seu título — o Rei prometido, ungido pelo Espírito para salvar.'},
+      {orig:'Ἰησοῦς', tr:'Iesous', pron:'ie-SÚS', lang:'Grego', strong:'G2424', sig:'Jesus — “o Senhor salva”, a forma grega do nome Josué.', nota:'O nome foi dado pelo anjo antes do nascimento: “chamarás o seu nome Jesus, porque ele salvará o seu povo dos seus pecados”. O nome já carrega a missão.'},
+      {orig:'ἅγιος', tr:'Hagios', pron:'Á-gui-os', lang:'Grego', strong:'G40', sig:'santo — separado e consagrado a Deus.', nota:'No Novo Testamento, “hagios” é o nome de todo crente: os “santos” de Corinto, de Éfeso, de Filipos — gente comum, separada por Deus e para Deus.'},
+      {orig:'φῶς', tr:'Phos', pron:'fôs', lang:'Grego', strong:'G5457', sig:'luz — a luz que ilumina, revela e guia.', nota:'“Deus é luz”, escreve João. E Jesus, usando a mesma palavra, diz: “Eu sou a luz do mundo” — e depois olha para nós e diz: “Vós sois a luz do mundo”.'},
+      {orig:'ἁμαρτία', tr:'Hamartia', pron:'ha-mar-TÍ-a', lang:'Grego', strong:'G266', sig:'pecado — literalmente, “errar o alvo”.', nota:'“Hamartia” era o termo do arqueiro que errava o alvo. O pecado não é só quebrar uma regra: é errar o propósito para o qual fomos criados — e Deus, em Cristo, nos traz de volta ao centro.'},
+      {orig:'μετάνοια', tr:'Metanoia', pron:'me-TÁ-noi-a', lang:'Grego', strong:'G3341', sig:'arrependimento — mudança de mente, de direção e de vida.', nota:'“Meta” (mudança) + “nous” (mente): arrependimento não é só remorso pelo passado, é uma mente nova que muda o rumo dos pés.'},
+      {orig:'σωτηρία', tr:'Soteria', pron:'so-te-RÍ-a', lang:'Grego', strong:'G4991', sig:'salvação — livramento completo, cura e restauração.', nota:'“Soteria” é palavra grande: resgate do perigo, cura do corpo e restauração da alma. A salvação de Deus não salva pela metade.'},
+      {orig:'ἐλπίς', tr:'Elpis', pron:'el-PÍS', lang:'Grego', strong:'G1680', sig:'esperança — expectativa confiante do bem que vem de Deus.', nota:'A esperança grega do Novo Testamento não é um desejo incerto: é uma âncora. Hebreus a chama de “âncora da alma, firme e segura”.'},
+      {orig:'ἔλεος', tr:'Eleos', pron:'É-le-os', lang:'Grego', strong:'G1656', sig:'misericórdia — compaixão que se move em favor de quem sofre.', nota:'É a palavra dos cegos que gritavam na estrada: “Filho de Davi, tem misericórdia (eleos) de nós!” — e Jesus parava. Misericórdia, em Deus, nunca é só sentimento: é movimento.'},
+      {orig:'ἐκκλησία', tr:'Ekklesia', pron:'e-kle-SÍ-a', lang:'Grego', strong:'G1577', sig:'igreja — a assembleia dos chamados para fora.', nota:'Na Grécia, “ekklesia” era a assembleia dos cidadãos convocados. A igreja não é um prédio nem um evento: é o povo que Deus chamou para fora do mundo — e enviou de volta a ele.'},
+      {orig:'μαθητής', tr:'Mathetes', pron:'ma-te-TÊS', lang:'Grego', strong:'G3101', sig:'discípulo — o aluno que aprende seguindo o mestre de perto.', nota:'“Mathetes” vem do verbo “aprender”. O discípulo não assiste a aulas à distância: ele anda com o Mestre, ouve, imita e obedece — até ficar parecido com Ele.'},
+      {orig:'Ἀμήν', tr:'Amén', pron:'a-MÉN', lang:'Grego', strong:'G281', sig:'amém — “assim seja”: é verdade, é firme, está confirmado.', nota:'Palavra hebraica que atravessou as línguas sem tradução — do “amém” de Israel ao “amém” da igreja. Jesus começava frases com ela: “Amém, amém, eu vos digo” — preste atenção, isto é firme.'}
     ];
 
     /* ================= ESTADO / NAVEGAÇÃO ================= */
@@ -776,6 +930,57 @@
           speakOriginal(w.orig, w.lang, 'day-audio-warn', null);
         });
       }
+      document.getElementById('continue-card').addEventListener('click', function(){
+        var last = lsGet('lr-last1');
+        if (last && BIBLIA[last.b]) openRead(last.b, last.c, 0);
+      });
+      renderContinue();
+      renderHomeFavs();
+    }
+
+    /* ================= FAVORITOS / CONTINUE LENDO (salvos neste aparelho) ================= */
+    function getFavs(){ var f = lsGet('lr-favs1'); return (f && f.length !== undefined) ? f : []; }
+    function isFav(b, c, v){
+      return getFavs().some(function(f){ return f.b === b && f.c === c && f.v === v; });
+    }
+    function toggleFav(b, c, v){
+      var f = getFavs(), i = -1;
+      f.forEach(function(x, xi){ if (x.b === b && x.c === c && x.v === v) i = xi; });
+      if (i >= 0) f.splice(i, 1);
+      else f.push({ b: b, c: c, v: v, t: BIBLIA[b].c[c-1][v-1] });
+      lsSet('lr-favs1', f);
+      renderHomeFavs();
+      return i < 0;
+    }
+    function renderHomeFavs(){
+      var wrap = document.getElementById('fav-wrap');
+      if (!wrap) return;
+      var favs = getFavs().slice().sort(function(a, b2){ return (a.b - b2.b) || (a.c - b2.c) || (a.v - b2.v); });
+      wrap.style.display = favs.length ? 'block' : 'none';
+      var list = document.getElementById('fav-list'); list.innerHTML = '';
+      favs.forEach(function(f){
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'result-item';
+        var rr = document.createElement('div'); rr.className = 'rr';
+        rr.textContent = '★ ' + BIBLIA[f.b].n + ' ' + f.c + ':' + f.v;
+        var rt = document.createElement('div'); rt.className = 'rt';
+        rt.textContent = f.t;
+        btn.appendChild(rr); btn.appendChild(rt);
+        btn.addEventListener('click', function(){ openRead(f.b, f.c, f.v); });
+        list.appendChild(btn);
+      });
+    }
+    function renderContinue(){
+      var wrap = document.getElementById('continue-wrap');
+      if (!wrap) return;
+      var last = lsGet('lr-last1');
+      if (!last || !BIBLIA[last.b]){ wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+      document.getElementById('continue-ref').textContent = BIBLIA[last.b].n + ' ' + last.c;
+    }
+    function saveLastRead(b, c){
+      lsSet('lr-last1', { b: b, c: c });
+      renderContinue();
     }
 
     /* ================= ORIGINAL PALAVRA POR PALAVRA ================= */
@@ -809,7 +1014,15 @@
       H571:['verdade','fidelidade'], H1293:['bênção','bênçãos'], H160:['amor'], H8615:['esperança'],
       G26:['amor'], G5485:['graça'], G1515:['paz'], G4151:['espírito','vento'], G2540:['tempo'],
       G4102:['fé'], G1343:['justiça','retidão'],
-      G3107:['bem-aventurado','bem-aventurados','bem-aventurada','feliz','felizes']
+      G3107:['bem-aventurado','bem-aventurados','bem-aventurada','feliz','felizes'],
+      H216:['luz'], H1285:['aliança','concerto'], H6664:['justiça'], H8085:['ouve','ouvir','ouviu','escuta','escutai'],
+      H6944:['santo','santa','santos','santidade'], H3519:['glória'], H5769:['sempre','eternidade','eternamente'],
+      H6440:['face','presença'], H3374:['temor'], H559:['disse','diz','dizer'], H1961:['era','foi','ser'],
+      H4428:['rei','reis'], H5650:['servo','servos'], H2416:['vida','vidas','vivo','vivente'],
+      G932:['reino'], G2098:['evangelho'], G3875:['consolador'], G5547:['cristo','ungido'],
+      G2424:['jesus'], G40:['santo','santa','santos','santas'], G5457:['luz'], G266:['pecado','pecados'],
+      G3341:['arrependimento','arrependei-vos'], G4991:['salvação'], G1680:['esperança'],
+      G1656:['misericórdia'], G1577:['igreja'], G3101:['discípulo','discípulos'], G281:['amém']
     };
     Object.keys(TREASURE_FORMS).forEach(function(s){
       TREASURE_FORMS[s].forEach(function(f){ regForm(s.charAt(0) === 'H' ? PT_FORMS.H : PT_FORMS.G, f, s); });
@@ -971,21 +1184,86 @@
       });
       return entry.promise;
     }
+    function cleanDefText(html){
+      if (!html) return '';
+      var t = ('' + html)
+        .replace(/<li[^>]*>/gi, '\n• ')
+        .replace(/<\/(p|ol|ul|div)>/gi, '\n')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+        .replace(/[ \t]+/g, ' ');
+      var start = -1;
+      var m1 = t.search(/BDB Definition\s*:?/);
+      var m2 = t.search(/Definition\s*:/);
+      if (m1 !== -1) start = m1 + t.slice(m1).indexOf(':') + 1;
+      else if (m2 !== -1) start = m2 + t.slice(m2).indexOf(':') + 1;
+      if (start > 0) t = t.slice(start);
+      var cuts = ['Origin:', 'TWOT entry', 'TDNT entry', 'Part(s) of speech', 'Parts of speech'];
+      var end = t.length;
+      cuts.forEach(function(c){ var i = t.indexOf(c); if (i !== -1 && i < end) end = i; });
+      t = t.slice(0, end).replace(/\s*\n\s*/g, '\n').replace(/\n{2,}/g, '\n').trim().replace(/^[\s\-–—•:]+/, '');
+      if (t.length > 900) t = t.slice(0, 900).replace(/\s+\S*$/, '') + '…';
+      return t;
+    }
     function loadDict(strong){
       var rec = dictCache[strong];
       if (rec) return rec.promise || Promise.resolve(rec.data || null);
-      var saved = lsGet('lr-dict1-' + strong);
+      var saved = lsGet('lr-dict2-' + strong);
       if (saved){ dictCache[strong] = { data: saved }; return Promise.resolve(saved); }
       rec = { data:null, promise:null };
       dictCache[strong] = rec;
       rec.promise = fetchJSON('https://bolls.life/dictionary-definition/BDBT/' + strong + '/').then(function(res){
         var e = (res && res[0]) || null;
-        var d = e ? { lexeme: e.lexeme || '', tr: e.transliteration || '', pron: e.pronunciation || '' } : null;
+        var d = e ? { lexeme: e.lexeme || '', tr: e.transliteration || '', pron: e.pronunciation || '', def: cleanDefText(e.definition || '') } : null;
         rec.data = d;
-        if (d) lsSet('lr-dict1-' + strong, d);
+        if (d) lsSet('lr-dict2-' + strong, d);
         return d;
       }).catch(function(){ return null; });
       return rec.promise;
+    }
+    /* ---------- "Onde mais aparece": ocorrências conferidas do mesmo Strong ----------
+       Busca a palavra (lema do dicionário) no texto original da fonte pública
+       (WLCa/SBLGNT) e mantém só os versículos em que a etiqueta <S> daquele
+       número aparece de fato — nada é estimado nem inventado. */
+    var occCache = {};
+    function loadOccurrences(info){
+      var strong = info.strong;
+      if (!strong) return Promise.resolve(null);
+      if (occCache[strong]) return occCache[strong];
+      var saved = lsGet('lr-occ1-' + strong);
+      if (saved){ occCache[strong] = Promise.resolve(saved); return occCache[strong]; }
+      var isNT = strong.charAt(0) === 'G';
+      var tag = '<S>' + strong.slice(1) + '</S>';
+      var trans = isNT ? 'SBLGNT' : 'WLCa';
+      occCache[strong] = loadDict(strong).then(function(d){
+        var cands = [];
+        function addC(x){
+          if (!x) return;
+          x = ('' + x).replace(/\uFB2A/g, '\u05E9\u05C1').replace(/\uFB2B/g, '\u05E9\u05C2').trim();
+          if (x && cands.indexOf(x) === -1) cands.push(x);
+        }
+        if (d) addC(d.lexeme);
+        if (info.entry) addC(info.entry.orig);
+        addC(info.orig);
+        var anyOk = false;
+        function tryNext(i){
+          if (i >= cands.length) return anyOk ? [] : null;
+          return fetchJSON('https://bolls.life/search/' + trans + '/?search=' + encodeURIComponent(cands[i])).then(function(res){
+            anyOk = true;
+            var refs = [], seen = {};
+            (res || []).forEach(function(v){
+              if (!v || !v.book || ('' + (v.text || '')).indexOf(tag) === -1) return;
+              var k = v.book + ':' + v.chapter + ':' + v.verse;
+              if (seen[k]) return; seen[k] = 1;
+              refs.push({ b: v.book - 1, c: v.chapter, v: v.verse });
+            });
+            if (refs.length){ lsSet('lr-occ1-' + strong, refs.slice(0, 60)); return refs; }
+            return tryNext(i + 1);
+          }).catch(function(){ return tryNext(i + 1); });
+        }
+        return tryNext(0);
+      }).catch(function(){ return null; });
+      return occCache[strong];
     }
 
     /* ---------- casamento palavra de Almeida <-> palavra original ---------- */
@@ -1037,6 +1315,7 @@
         var st = studyFor(cur.book, cur.chap, parseInt(vn, 10));
         if (st){
           st.words.forEach(function(w){
+            if (w.v && w.v !== parseInt(vn, 10)) return;
             var ti = -1, k;
             for (k = 0; k < idxs.length; k++){
               if (!usedPt[idxs[k]] && readWords[idxs[k]].norm === norm(w.pt)){ ti = idxs[k]; break; }
@@ -1233,6 +1512,39 @@
         document.getElementById('pop-note').textContent = entry.nota;
         nRow.style.display = 'flex';
       } else nRow.style.display = 'none';
+      popFillDefOcc(info);
+    }
+    function popFillDefOcc(info){
+      var dRow = document.getElementById('pop-def-row');
+      if (info._def){
+        document.getElementById('pop-def').textContent = info._def + '  (dicionário Strong/BDBT, em inglês)';
+        dRow.style.display = 'flex';
+      } else dRow.style.display = 'none';
+      var oRow = document.getElementById('pop-occ-row');
+      var box = document.getElementById('pop-occ'); box.innerHTML = '';
+      var note = document.getElementById('pop-occ-note');
+      if (info._occRefs){
+        oRow.style.display = 'flex';
+        var refs = info._occRefs.filter(function(r){
+          return !(info._ref && r.b === info._ref.book && r.c === info._ref.chap && r.v === info._ref.verse);
+        });
+        refs.slice(0, 12).forEach(function(r){
+          var chip = document.createElement('button');
+          chip.type = 'button'; chip.className = 'occ-chip';
+          chip.textContent = BIBLIA[r.b].n + ' ' + r.c + ':' + r.v;
+          chip.addEventListener('click', function(){ closePop(); openRead(r.b, r.c, r.v); });
+          box.appendChild(chip);
+        });
+        note.textContent = refs.length > 12
+          ? 'Mostrando 12 de ' + refs.length + ' ocorrências encontradas no texto original.'
+          : (refs.length ? '' : 'Nenhuma outra ocorrência encontrada no texto original.');
+      } else if (info._occFailed){
+        oRow.style.display = 'flex';
+        note.textContent = 'Não foi possível buscar as ocorrências agora — sem conexão com a fonte pública.';
+      } else if (info.strong){
+        oRow.style.display = 'flex';
+        note.textContent = 'Buscando no texto original…';
+      } else oRow.style.display = 'none';
     }
     function popPosition(){
       if (!popAnchor || !popEl.classList.contains('open')) return;
@@ -1252,25 +1564,36 @@
       popEl.style.setProperty('--arrow-x', ax + 'px');
     }
     function popEnrich(info){
-      if (!info.strong || info._dictDone) return;
-      info._dictDone = true;
-      var showLoad = !info.entry;
-      if (showLoad) document.getElementById('pop-loading').style.display = 'block';
-      loadDict(info.strong).then(function(d){
-        if (d){
-          if (!info.entry){
-            if (d.tr) info._tr = d.tr;
-            if (d.pron) info._pron = d.pron;
-            if (!info.orig && d.lexeme) info.orig = d.lexeme;
+      if (!info.strong) return;
+      if (!info._dictDone){
+        info._dictDone = true;
+        var showLoad = !info.entry;
+        if (showLoad) document.getElementById('pop-loading').style.display = 'block';
+        loadDict(info.strong).then(function(d){
+          if (d){
+            if (!info.entry){
+              if (d.tr) info._tr = d.tr;
+              if (d.pron) info._pron = d.pron;
+              if (!info.orig && d.lexeme) info.orig = d.lexeme;
+            }
+            /* lema do dicionário de Strong, para mostrar ao lado da forma do versículo */
+            var shown = info.orig || (info.entry ? info.entry.orig : '');
+            if (d.lexeme && shown && d.lexeme !== shown) info._lemma = { orig: d.lexeme, tr: d.tr || '' };
+            if (d.def) info._def = d.def;
           }
-          /* lema do dicionário de Strong, para mostrar ao lado da forma do versículo */
-          var shown = info.orig || (info.entry ? info.entry.orig : '');
-          if (d.lexeme && shown && d.lexeme !== shown) info._lemma = { orig: d.lexeme, tr: d.tr || '' };
-        }
-        if (popInfo !== info) return;
-        if (showLoad) document.getElementById('pop-loading').style.display = 'none';
-        popFill(info); popPosition();
-      });
+          if (popInfo !== info) return;
+          if (showLoad) document.getElementById('pop-loading').style.display = 'none';
+          popFill(info); popPosition();
+        });
+      }
+      if (!info._occDone){
+        info._occDone = true;
+        loadOccurrences(info).then(function(refs){
+          if (refs) info._occRefs = refs; else info._occFailed = true;
+          if (popInfo !== info) return;
+          popFillDefOcc(info); popPosition();
+        });
+      }
     }
     function openPop(anchor, info){
       closeSheet();
@@ -1291,6 +1614,7 @@
           var fresh = info._fresh ? info._fresh() : info;
           document.getElementById('pop-loading').style.display = 'none';
           if (fresh !== info){
+            if (info._ref) fresh._ref = info._ref;
             popInfo = fresh;
             popFill(fresh); popPosition(); popEnrich(fresh);
           } else {
@@ -1314,6 +1638,7 @@
           info._fresh = function(){ return rec.info || info; };
         }
       }
+      info._ref = { book: cur.book, chap: cur.chap, verse: rec.verse };
       openPop(rec.el, info);
     }
     document.getElementById('pop-listen').addEventListener('click', function(e){
@@ -1350,23 +1675,41 @@
     function studyFor(book, chap, verse){
       for (var i=0;i<PASSAGES.length;i++){
         var p = PASSAGES[i];
-        if (p.book===book && p.chap===chap && p.verse===verse) return p;
+        if (p.book===book && p.chap===chap && verse>=p.verse && verse<=(p.vend||p.verse)) return p;
       }
       return null;
     }
-    function openRead(book, chap, verse){
-      closePop();
-      cur.book = book; cur.chap = chap; cur.verse = verse || 0;
-      var b = BIBLIA[book];
-      document.getElementById('read-top-title').textContent = b.n + ' ' + chap;
-      document.getElementById('read-title').textContent = b.n + ' ' + chap;
-      document.getElementById('read-nvi').href = nviUrl(book, chap);
-      var status = document.getElementById('read-status');
-      status.textContent = 'Carregando o original deste capítulo…';
-      var body = document.getElementById('read-body'); body.innerHTML='';
+    var interlinear = false;
+    var readEntry = null;
+    function makeFavStar(book, chap, verse){
+      var on = isFav(book, chap, verse);
+      var star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'fav-star' + (on ? ' on' : '');
+      star.textContent = on ? '★' : '☆';
+      star.setAttribute('aria-label', 'Marcar ' + BIBLIA[book].n + ' ' + chap + ':' + verse + ' como favorito');
+      star.setAttribute('aria-pressed', on ? 'true' : 'false');
+      star.addEventListener('click', function(){
+        var now = toggleFav(book, chap, verse);
+        star.classList.toggle('on', now);
+        star.textContent = now ? '★' : '☆';
+        star.setAttribute('aria-pressed', now ? 'true' : 'false');
+      });
+      return star;
+    }
+    function makeStudyFlag(st){
+      var flag = document.createElement('button');
+      flag.type = 'button'; flag.className = 'study-flag'; flag.textContent = '◆ Estudar no original';
+      flag.addEventListener('click', function(){ openStudy(st.id); });
+      return flag;
+    }
+    function buildReadBody(){
+      var book = cur.book, chap = cur.chap;
+      var body = document.getElementById('read-body'); body.innerHTML = '';
+      body.style.fontSize = (21 * fontScale) + 'px';
       readWords = [];
       var wordRe = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ſƀ-ɏ]+(?:[-'][A-Za-zÀ-ÖØ-öø-ÿĀ-ſƀ-ɏ]+)*/g;
-      b.c[chap-1].forEach(function(txt, vi){
+      BIBLIA[book].c[chap-1].forEach(function(txt, vi){
         var p = document.createElement('p');
         p.id = 'v' + (vi+1);
         var vn = document.createElement('span'); vn.className='vn'; vn.textContent = vi+1;
@@ -1388,24 +1731,87 @@
         }
         if (last < txt.length) p.appendChild(document.createTextNode(txt.slice(last)));
         var st = studyFor(book, chap, vi+1);
-        if (st){
-          var flag = document.createElement('button');
-          flag.type='button'; flag.className='study-flag'; flag.textContent = '◆ Estudar no original';
-          flag.addEventListener('click', function(){ openStudy(st.id); });
-          p.appendChild(flag);
-        }
+        if (st) p.appendChild(makeStudyFlag(st));
+        p.appendChild(makeFavStar(book, chap, vi+1));
         body.appendChild(p);
         body.appendChild(document.createTextNode(' '));
       });
+    }
+    function buildInterlinear(entry){
+      var book = cur.book, chap = cur.chap;
+      var isNT = book >= 39;
+      var langName = isNT ? 'Grego' : 'Hebraico';
+      var body = document.getElementById('read-body'); body.innerHTML = '';
+      body.style.fontSize = (21 * fontScale) + 'px';
+      readWords = [];
+      BIBLIA[book].c[chap-1].forEach(function(txt, vi){
+        var wrap = document.createElement('div');
+        wrap.className = 'il-verse'; wrap.id = 'v' + (vi+1);
+        var head = document.createElement('div');
+        var vn = document.createElement('span'); vn.className = 'vn'; vn.textContent = vi + 1;
+        head.appendChild(vn);
+        head.appendChild(makeFavStar(book, chap, vi + 1));
+        wrap.appendChild(head);
+        var toks = (entry && entry.orig[vi+1]) || [];
+        if (toks.length){
+          var ol = document.createElement('div');
+          ol.className = 'il-orig'; ol.dir = isNT ? 'ltr' : 'rtl';
+          toks.forEach(function(t){
+            var btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'il-w'; btn.textContent = t.form;
+            btn.setAttribute('aria-label', 'Ver a palavra ' + t.form + ' no dicionário de Strong');
+            (function(tok, el){
+              el.addEventListener('click', function(){
+                openPop(el, { pt: '', orig: tok.form, strong: tok.strong, lang: langName, entry: tok.strong ? (PT_BY_STRONG[tok.strong] || null) : null, _ref: { book: book, chap: chap, verse: vi + 1 } });
+              });
+            })(t, btn);
+            ol.appendChild(btn);
+            ol.appendChild(document.createTextNode(' '));
+          });
+          wrap.appendChild(ol);
+        } else {
+          var miss = document.createElement('div');
+          miss.className = 'il-pt';
+          miss.textContent = 'O texto original deste versículo não veio da fonte agora.';
+          wrap.appendChild(miss);
+        }
+        var pt = document.createElement('div');
+        pt.className = 'il-pt'; pt.textContent = txt;
+        wrap.appendChild(pt);
+        var st = studyFor(book, chap, vi+1);
+        if (st) wrap.appendChild(makeStudyFlag(st));
+        body.appendChild(wrap);
+      });
+    }
+    function openRead(book, chap, verse){
+      closePop();
+      cur.book = book; cur.chap = chap; cur.verse = verse || 0;
+      readEntry = null;
+      var b = BIBLIA[book];
+      document.getElementById('read-top-title').textContent = b.n + ' ' + chap;
+      document.getElementById('read-title').textContent = b.n + ' ' + chap;
+      document.getElementById('read-nvi').href = nviUrl(book, chap);
+      var status = document.getElementById('read-status');
+      status.textContent = 'Carregando o original deste capítulo…';
+      buildReadBody();
+      saveLastRead(book, chap);
       /* busca os originais do capítulo na fonte pública e casa cada palavra */
       var myBook = book, myChap = chap;
       chapterPromise = loadOriginal(book, chap);
       chapterPromise.then(function(entry){
         if (cur.book !== myBook || cur.chap !== myChap) return;
-        alignChapter(entry.failed ? null : entry);
-        status.textContent = entry.failed
-          ? 'Sem conexão para buscar os originais agora. Toque numa palavra: o estudo que já temos aparece no balãozinho.'
-          : 'Originais carregados — toque em qualquer palavra para abrir o balãozinho do Strong.';
+        readEntry = entry.failed ? null : entry;
+        if (interlinear && readEntry){
+          buildInterlinear(readEntry);
+          status.textContent = 'Modo interlinear: o original, palavra por palavra, junto do texto em português. Toque numa palavra do original para abrir o balãozinho do Strong.';
+        } else if (interlinear && entry.failed){
+          status.textContent = 'Sem conexão para o modo interlinear agora. Toque numa palavra: o estudo que já temos aparece no balãozinho.';
+        } else {
+          alignChapter(entry.failed ? null : entry);
+          status.textContent = entry.failed
+            ? 'Sem conexão para buscar os originais agora. Toque numa palavra: o estudo que já temos aparece no balãozinho.'
+            : 'Originais carregados — toque em qualquer palavra para abrir o balãozinho do Strong.';
+        }
         if (popAnchor && popInfo && popInfo._fresh){
           var fresh = popInfo._fresh();
           if (fresh !== popInfo){ popInfo = fresh; popFill(fresh); popPosition(); popEnrich(fresh); }
@@ -1422,6 +1828,27 @@
         }, 60);
       }
     }
+    document.getElementById('btn-interlinear').addEventListener('click', function(){
+      interlinear = !interlinear;
+      this.classList.toggle('on', interlinear);
+      this.setAttribute('aria-pressed', interlinear ? 'true' : 'false');
+      closePop();
+      var status = document.getElementById('read-status');
+      if (interlinear){
+        if (readEntry){
+          buildInterlinear(readEntry);
+          status.textContent = 'Modo interlinear: o original, palavra por palavra, junto do texto em português. Toque numa palavra do original para abrir o balãozinho do Strong.';
+        } else {
+          status.textContent = 'Carregando o original deste capítulo para o modo interlinear…';
+        }
+      } else {
+        buildReadBody();
+        if (readEntry) alignChapter(readEntry);
+        status.textContent = readEntry
+          ? 'Originais carregados — toque em qualquer palavra para abrir o balãozinho do Strong.'
+          : 'Carregando o original deste capítulo…';
+      }
+    });
     function stepChapter(dir){
       var book = cur.book, chap = cur.chap + dir;
       if (chap < 1){ book--; if (book < 0) return; chap = BIBLIA[book].c.length; }
@@ -1454,6 +1881,12 @@
       var box = document.getElementById('study-verse'); box.innerHTML='';
       p.parts.forEach(function(part){
         if (typeof part === 'string'){ box.appendChild(document.createTextNode(part)); }
+        else if (part.vn){
+          var vs = document.createElement('span');
+          vs.textContent = part.vn;
+          vs.style.cssText = 'color:var(--gold); font-size:14px; font-weight:700; vertical-align:super; margin:0 4px 0 8px; font-family:var(--body);';
+          box.appendChild(vs);
+        }
         else {
           var w = p.words[part.w];
           var btn = document.createElement('button');
@@ -1461,7 +1894,7 @@
           btn.setAttribute('aria-label', 'Estudar a palavra ' + w.pt + ' no original');
           (function(word, el){
             el.addEventListener('click', function(){
-              openPop(el, { pt: word.pt, orig: word.orig, strong: word.strong, lang: word.lang, entry: word });
+              openPop(el, { pt: word.pt, orig: word.orig, strong: word.strong, lang: word.lang, entry: word, _ref: { book: p.book, chap: p.chap, verse: word.v || p.verse } });
             });
           })(w, btn);
           box.appendChild(btn);
